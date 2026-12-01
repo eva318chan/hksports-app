@@ -296,14 +296,25 @@ captions).
   same language-switch script — now fetching `/api/article` instead of the
   daily JSON), with the sports no-hero rule for imageless articles.
   Share is one button, not a row of ten (2026-11-14, same as the news site):
-  on mobile it opens the system share sheet (`navigator.share` — the phone's
-  own apps, including WeChat/WhatsApp); on desktop it opens a panel with
-  WhatsApp, Facebook, X, Telegram, Weibo (direct share URL) and WeChat (QR
-  code — WeChat has no web share URL), plus copy link. Only the share
-  labels follow the language switcher (the read-original button, footer and
-  source name are still hardcoded Traditional on this site). The homepage
-  list uses the same treatment: one ⤴ button per card, one shared panel for
-  the whole list. All client-side (no new function — the app has 11).
+  it opens a panel on mobile and desktop alike (2026-12-01, #168: mobile used
+  to jump straight to the system share sheet, which hid the poster button —
+  system share is now a button inside the panel, shown only when
+  `navigator.share` exists). The panel has WhatsApp, Facebook, X, Telegram,
+  Weibo (direct share URL) and WeChat (QR code — WeChat has no web share URL),
+  plus copy link, plus a "🖼 分享海報" button that draws a 900×1240 canvas
+  poster (Ktalk-style, owner decision): article cover on top (fetched through
+  the same-origin `/r2/` path as a blob, so the canvas never taints — the R2
+  host sends no CORS headers; the `/r2/` rewrite was added to `vercel.json`
+  for this), full title in the middle in the current language (never
+  truncated, bold), QR code of this article's own URL plus 「微信掃一掃睇全文」,
+  site name at the bottom. No-cover articles get a brand-red block with the
+  site logo on a white card, never blank, never an AI image. The poster is
+  shown as an `<img>` with a long-press-to-save hint; desktop also gets a
+  download button. Only the share labels follow the language switcher (the
+  read-original button, footer and source name are still hardcoded Traditional
+  on this site). The homepage list uses the same treatment: one ⤴ button per
+  card, one shared panel for the whole list. All client-side (no new function
+  — the app has 11).
   Every article page also declares a canonical link to its www.hksports.hk
   URL (2026-11-17): the same article is served from apex and www, and with no
   declared canonical Google picked the apex version — 21 www pages were listed
