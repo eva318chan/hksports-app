@@ -17,7 +17,7 @@ Plan: `~/workspace/goals/hkcn-news-sites-backfill-and-scheduled-updates/files/hk
 
 ```
 Reader → Vercel (hksports-app)
-  ├── index.html + assets/*            static shell (same look as today)
+  ├── api/article-page.js (HOME_SHELL) homepage shell, server-rendered (#180; index.html deleted)
   ├── assets/app.js                    homepage: calls /api/articles, not data/*.json
   ├── api/articles.js                  list / paginate / filter (sport) / search
   ├── api/article.js                   one article as JSON
@@ -485,7 +485,7 @@ How it works (`POST /api/admin/batch`, `x-ingest-secret`):
 Search Console 實數（報表更新至 11-27）：體育站收錄 8／未收 1,120，其中 21 頁「重複網頁；使用者未選取標準網頁」；11-13 至 11-29 Google 只爬咗 11 次，sitemap 自 11-14 冇再讀。
 
 - 地址合一（最優先）：apex `hksports.hk` 全部路徑 308 轉去 `https://www.hksports.hk/` 同一路徑（Vercel domain 設定，唔係 code；同新聞站 hkcnexpress.com → www 一樣）。sitemap、news-sitemap、rss、og:url、分享連結、分享海報二維碼一律出 www 網址（`api/article-page.js` `CANONICAL_BASE = https://www.hksports.hk`；`lib/data.js` fallback 改 www；分享 QR／連結用 `location.href`／`location.origin`，頁面本身 serve 喺 www，QR 自然係 www）。
-- 首頁伺服器直出最新文章清單：`vercel.json` 將 `/` rewrite 去 `api/article-page?home=1`，`HOME_SHELL` 同 `index.html` 同一個殼，只係 `#cards` 預先填好最新 30 篇真 `<a href="/a/...">` 連結；`assets/app.js` 載入後照常 render，版面外觀不變，curl／Google 唔跑 JS 都數到連結。
+- 首頁伺服器直出最新文章清單：`vercel.json` 將 `/` rewrite 去 `api/article-page?home=1`，`api/article-page.js` 嘅 `HOME_SHELL`（同舊 `index.html` 一模一樣）只係 `#cards` 預先填好最新 30 篇真 `<a href="/a/...">` 連結；`assets/app.js` 載入後照常 render，版面外觀不變，curl／Google 唔跑 JS 都數到連結。`index.html` 已刪除——靜態檔喺 `/` 會蓋過 rewrite（上線驗過：`/` 原樣回靜態殼，0 條連結）；`/index.html` 308 去 `/`。DB 攞唔到文會出空殼等 `app.js` 補 render，唔會 500。
 - 文章頁加「相關文章／最新文章」5–8 條真連結（同分類優先，唔夠用最新文章補；`api/article-page.js` `getRelated`）。
 - 文章頁加 NewsArticle JSON-LD（`api/article-page.js` `jsonLd`）：headline、datePublished／dateModified（香港時間 `+08:00`；表冇 `updated_at`，dateModified 用 publish time，唔作資料）、image（封面絕對網址，冇圖唔出）、publisher（港體育）、mainEntityOfPage（canonical 網址）、inLanguage `zh-Hant`；唔寫作者人名。
 - `robots.txt` 補兩行 `Sitemap:`（`https://www.hksports.hk/sitemap.xml` 同 `news-sitemap.xml`）；原有 content-signals 內容保留。新聞站嗰邊同一輪新增 `robots.txt`（Allow /、Disallow /api/、兩個 Sitemap）。
