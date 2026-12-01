@@ -479,3 +479,14 @@ How it works (`POST /api/admin/batch`, `x-ingest-secret`):
 - 手機版：窄屏時表格變直排卡片（時間／分類／有圖徽章一行，標題一行）。
 - 唔公開收錄：`<meta name="robots" content="noindex, nofollow">`，sitemap 係由文章表即時生成（`api/sitemap.xml.js`），靜態頁唔會入去；首頁冇加連結。
 - 冇改任何現有頁面同 API。
+
+## Google 收錄修正（2026-12-01，江仔批准，Issue #180）
+
+Search Console 實數（報表更新至 11-27）：體育站收錄 8／未收 1,120，其中 21 頁「重複網頁；使用者未選取標準網頁」；11-13 至 11-29 Google 只爬咗 11 次，sitemap 自 11-14 冇再讀。
+
+- 地址合一（最優先）：apex `hksports.hk` 全部路徑 308 轉去 `https://www.hksports.hk/` 同一路徑（Vercel domain 設定，唔係 code；同新聞站 hkcnexpress.com → www 一樣）。sitemap、news-sitemap、rss、og:url、分享連結、分享海報二維碼一律出 www 網址（`api/article-page.js` `CANONICAL_BASE = https://www.hksports.hk`；`lib/data.js` fallback 改 www；分享 QR／連結用 `location.href`／`location.origin`，頁面本身 serve 喺 www，QR 自然係 www）。
+- 首頁伺服器直出最新文章清單：`vercel.json` 將 `/` rewrite 去 `api/article-page?home=1`，`HOME_SHELL` 同 `index.html` 同一個殼，只係 `#cards` 預先填好最新 30 篇真 `<a href="/a/...">` 連結；`assets/app.js` 載入後照常 render，版面外觀不變，curl／Google 唔跑 JS 都數到連結。
+- 文章頁加「相關文章／最新文章」5–8 條真連結（同分類優先，唔夠用最新文章補；`api/article-page.js` `getRelated`）。
+- 文章頁加 NewsArticle JSON-LD（`api/article-page.js` `jsonLd`）：headline、datePublished／dateModified（香港時間 `+08:00`；表冇 `updated_at`，dateModified 用 publish time，唔作資料）、image（封面絕對網址，冇圖唔出）、publisher（港體育）、mainEntityOfPage（canonical 網址）、inLanguage `zh-Hant`；唔寫作者人名。
+- `robots.txt` 補兩行 `Sitemap:`（`https://www.hksports.hk/sitemap.xml` 同 `news-sitemap.xml`）；原有 content-signals 內容保留。新聞站嗰邊同一輪新增 `robots.txt`（Allow /、Disallow /api/、兩個 Sitemap）。
+- HEAD 支援：文章頁同首頁 HEAD 回 200（只回 headers；`curl -I` 驗收用），唔再 405；GET 行為不變。
